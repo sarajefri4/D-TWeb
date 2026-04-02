@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>O'S Digital Universe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black: #000000;
+  --deep: #080808;
+  --card: #0e0e0e;
+  --card2: #141414;
+  --gold: #C9A84C;
+  --gold-light: #F5DFA0;
+  --gold-dim: rgba(201,168,76,0.15);
+  --white: #f0ece4;
+  --gray: #888;
+  --green-glow: rgba(0,180,120,0.08);
+  --font-display: 'Cormorant Garamond', serif;
+  --font-body: 'DM Sans', sans-serif;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--font-body);
+  font-weight: 300;
+  overflow-x: hidden;
+  cursor: none;
+}
+/* CUSTOM CURSOR */
+#cursor {
+  width:10px; height:10px;
+  border-radius:50%;
+  background: var(--gold);
+  position:fixed; top:0; left:0;
+  pointer-events:none; z-index:9999;
+  transform:translate(-50%,-50%);
+  transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+  mix-blend-mode: difference;
+}
+#cursor-ring {
+  width:36px; height:36px;
+  border-radius:50%;
+  border:1px solid rgba(201,168,76,0.5);
+  position:fixed; top:0; left:0;
+  pointer-events:none; z-index:9998;
+  transform:translate(-50%,-50%);
+  transition: transform 0.18s ease, width 0.3s, height 0.3s, opacity 0.3s;
+}
+body:hover #cursor-ring { opacity:1; }
+
+/* CANVAS STAR FIELD */
+#starfield {
+  position:fixed; top:0; left:0;
+  width:100%; height:100%;
+  z-index:0; pointer-events:none;
+}
+
+/* NAV */
+nav {
+  position:fixed; top:0; left:0; right:0;
+  z-index:1000;
+  padding:20px 48px;
+  display:flex; align-items:center; justify-content:space-between;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, transparent 100%);
+  backdrop-filter: blur(0px);
+  transition: backdrop-filter 0.3s, background 0.3s;
+}
+nav.scrolled {
+  backdrop-filter: blur(20px);
+  background: rgba(0,0,0,0.8);
+  border-bottom: 1px solid rgba(201,168,76,0.08);
+}
+.nav-logo {
+  display:flex; align-items:center; gap:12px;
+  text-decoration:none; cursor:pointer;
+}
+.nav-logo-mark {
+  width:32px; height:32px;
+  background: radial-gradient(circle, var(--gold-light) 0%, var(--gold) 60%, transparent 100%);
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  animation: spin-slow 20s linear infinite;
+}
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+.nav-logo span {
+  font-family: var(--font-display);
+  font-size:16px; font-weight:600;
+  letter-spacing:0.15em;
+  color: var(--white);
+}
+.nav-logo span em {
+  color: var(--gold);
+  font-style:normal;
+}
+.nav-links {
+  display:flex; gap:36px; list-style:none;
+}
+.nav-links a {
+  color: rgba(240,236,228,0.6);
+  text-decoration:none;
+  font-size:12px; letter-spacing:0.12em; text-transform:uppercase;
+  transition:color 0.2s;
+}
+.nav-links a:hover { color: var(--gold-light); }
+.nav-cta {
+  padding:10px 24px;
+  border:1px solid var(--gold);
+  color: var(--gold-light);
+  font-family: var(--font-body);
+  font-size:12px; letter-spacing:0.1em; text-transform:uppercase;
+  background:transparent; cursor:pointer;
+  transition: background 0.3s, color 0.3s;
+}
+.nav-cta:hover {
+  background: var(--gold);
+  color: var(--black);
+}
+
+/* PAGES */
+.page { display:none; position:relative; z-index:1; }
+.page.active { display:block; }
+
+/* ===================== HOME ===================== */
+/* HERO */
+.hero {
+  min-height:100vh;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  position:relative; text-align:center;
+  padding:120px 24px 80px;
+}
+.hero-tagline {
+  font-size:11px; letter-spacing:0.3em; text-transform:uppercase;
+  color: var(--gold);
+  margin-bottom:32px;
+  opacity:0; transform:translateY(20px);
+  animation: fadeUp 1s 0.3s forwards;
+}
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(52px,8vw,120px);
+  font-weight:300; line-height:0.95;
+  letter-spacing:-0.02em;
+  opacity:0; transform:translateY(30px);
+  animation: fadeUp 1.2s 0.5s forwards;
+}
+.hero-title em {
+  font-style:italic; color:var(--gold-light);
+}
+.hero-star {
+  display:inline-block;
+  width:0.5em; height:0.5em;
+  background: radial-gradient(circle, #fff 0%, var(--gold) 50%, transparent 80%);
+  clip-path: polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
+  vertical-align:middle; margin:0 12px;
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+@keyframes pulse-glow {
+  0%,100% { filter: brightness(1); }
+  50% { filter: brightness(1.8) drop-shadow(0 0 20px var(--gold)); }
+}
+.hero-sub {
+  margin-top:32px;
+  font-size:14px; letter-spacing:0.15em;
+  color:rgba(240,236,228,0.5); text-transform:uppercase;
+  opacity:0; transform:translateY(20px);
+  animation: fadeUp 1s 0.9s forwards;
+}
+.hero-scroll {
+  position:absolute; bottom:40px; left:50%;
+  transform:translateX(-50%);
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  opacity:0; animation: fadeUp 1s 1.5s forwards;
+}
+.hero-scroll span {
+  font-size:10px; letter-spacing:0.2em; text-transform:uppercase;
+  color: var(--gold);
+}
+.scroll-line {
+  width:1px; height:48px;
+  background: linear-gradient(to bottom, var(--gold), transparent);
+  animation: scroll-pulse 1.5s ease-in-out infinite;
+}
+@keyframes scroll-pulse {
+  0% { transform:scaleY(0); transform-origin:top; }
+  50% { transform:scaleY(1); transform-origin:top; }
+  51% { transform:scaleY(1); transform-origin:bottom; }
+  100% { transform:scaleY(0); transform-origin:bottom; }
+}
+
+/* SECTION GENERIC */
+section {
+  padding:120px 48px;
+  position:relative;
+}
+.section-label {
+  font-size:10px; letter-spacing:0.3em; text-transform:uppercase;
+  color:var(--gold); margin-bottom:16px;
+  display:flex; align-items:center; gap:12px;
+}
+.section-label::before {
+  content:'';
+  width:32px; height:1px;
+  background: var(--gold);
+}
+.section-title {
+  font-family:var(--font-display);
+  font-size: clamp(36px,5vw,72px);
+  font-weight:300; line-height:1.05;
+}
+.section-title em { color:var(--gold-light); font-style:italic; }
+.reveal {
+  opacity:0; transform:translateY(40px);
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+.reveal.visible { opacity:1; transform:translateY(0); }
+.reveal-delay-1 { transition-delay:0.1s; }
+.reveal-delay-2 { transition-delay:0.2s; }
+.reveal-delay-3 { transition-delay:0.3s; }
+.reveal-delay-4 { transition-delay:0.4s; }
+
+/* OVERVIEW */
+.overview-section {
+  display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center;
+}
+.overview-text p {
+  font-size:16px; line-height:1.9;
+  color:rgba(240,236,228,0.65); margin-top:24px;
+}
+.overview-text .highlight {
+  font-size:14px; letter-spacing:0.05em;
+  color: var(--gold-light); margin-top:32px;
+  border-left:2px solid var(--gold);
+  padding-left:20px; font-style:italic;
+}
+.stats-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:2px;
+}
+.stat-box {
+  background:var(--card);
+  padding:40px 32px;
+  border:1px solid rgba(201,168,76,0.06);
+  position:relative; overflow:hidden;
+}
+.stat-box::after {
+  content:'';
+  position:absolute; bottom:0; left:0; right:0;
+  height:1px;
+  background: linear-gradient(to right, transparent, var(--gold), transparent);
+  opacity:0; transition: opacity 0.4s;
+}
+.stat-box:hover::after { opacity:1; }
+.stat-number {
+  font-family:var(--font-display);
+  font-size:64px; font-weight:600; line-height:1;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.stat-label {
+  font-size:11px; letter-spacing:0.2em; text-transform:uppercase;
+  color:var(--gray); margin-top:8px;
+}
+
+/* DIVIDER */
+.divider {
+  width:100%; height:1px;
+  background: linear-gradient(to right, transparent, rgba(201,168,76,0.2), transparent);
+  margin:0 48px; width:calc(100% - 96px);
+}
+
+/* INITIATIVES */
+.initiatives-section { padding:120px 48px; }
+.initiatives-grid {
+  display:grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap:2px; margin-top:64px;
+}
+.initiative-card {
+  background:var(--card);
+  border:1px solid rgba(201,168,76,0.06);
+  padding:48px 36px;
+  cursor:pointer; position:relative; overflow:hidden;
+  transition: background 0.4s, transform 0.4s;
+}
+.initiative-card::before {
+  content:'';
+  position:absolute; inset:0;
+  background: radial-gradient(circle at 30% 80%, var(--green-glow) 0%, transparent 70%);
+  opacity:0; transition:opacity 0.4s;
+}
+.initiative-card:hover { background:var(--card2); transform:translateY(-4px); }
+.initiative-card:hover::before { opacity:1; }
+.initiative-card:hover .init-arrow { transform:translateX(6px); opacity:1; }
+.init-icon {
+  width:48px; height:48px; margin-bottom:28px;
+  display:flex; align-items:center; justify-content:center;
+}
+.init-icon svg { width:28px; height:28px; stroke:var(--gold); fill:none; }
+.init-title {
+  font-family:var(--font-display);
+  font-size:22px; font-weight:400; margin-bottom:12px;
+  line-height:1.2;
+}
+.init-desc {
+  font-size:13px; line-height:1.7;
+  color:rgba(240,236,228,0.5);
+}
+.init-arrow {
+  margin-top:32px;
+  font-size:20px; color:var(--gold);
+  opacity:0.3; transition:transform 0.3s, opacity 0.3s;
+}
+.init-count {
+  position:absolute; top:24px; right:24px;
+  font-family:var(--font-display);
+  font-size:11px; color:rgba(201,168,76,0.3);
+  letter-spacing:0.1em;
+}
+
+/* PEOPLE */
+.people-section { padding:120px 48px; }
+.people-scroll-container {
+  overflow-x:auto; padding-bottom:24px; margin-top:64px;
+  scrollbar-width:thin; scrollbar-color:var(--gold) transparent;
+  display:flex; gap:2px;
+}
+.person-card {
+  flex:0 0 260px;
+  background:var(--card);
+  border:1px solid rgba(201,168,76,0.06);
+  overflow:hidden;
+  transition: transform 0.4s;
+}
+.person-card:hover { transform:translateY(-6px); }
+.person-photo {
+  width:100%; aspect-ratio:1;
+  background: linear-gradient(135deg, #111 0%, #1a1a12 100%);
+  display:flex; align-items:center; justify-content:center;
+  position:relative; overflow:hidden;
+}
+.person-photo::after {
+  content:'';
+  position:absolute; inset:0;
+  background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 50%);
+}
+.person-avatar {
+  width:80px; height:80px; border-radius:50%;
+  background: linear-gradient(135deg, var(--gold-dim), rgba(201,168,76,0.3));
+  border:1px solid rgba(201,168,76,0.2);
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-display); font-size:28px; color:var(--gold-light);
+}
+.person-info { padding:20px 24px; }
+.person-name {
+  font-family:var(--font-display); font-size:18px; font-weight:400;
+}
+.person-title {
+  font-size:11px; letter-spacing:0.1em; text-transform:uppercase;
+  color:var(--gold); margin-top:6px;
+}
+.person-bio {
+  font-size:12px; line-height:1.7; color:rgba(240,236,228,0.45);
+  margin-top:12px;
+}
+
+/* STRATEGY */
+.strategy-section { padding:120px 48px; text-align:center; }
+.strategy-year {
+  font-family:var(--font-display); font-size:clamp(48px,6vw,96px);
+  font-weight:300; line-height:1;
+  color:rgba(240,236,228,0.08);
+  margin-top:8px;
+}
+.gear-row {
+  display:flex; justify-content:center; gap:2px;
+  margin-top:64px;
+}
+.gear-letter {
+  flex:1; max-width:200px;
+  background:var(--card);
+  border:1px solid rgba(201,168,76,0.08);
+  padding:48px 24px;
+  text-align:center;
+  transition: background 0.3s, transform 0.3s;
+  cursor:default;
+}
+.gear-letter:hover {
+  background:var(--card2);
+  transform:translateY(-8px);
+}
+.gear-char {
+  font-family:var(--font-display);
+  font-size:72px; font-weight:600; line-height:1;
+  background: linear-gradient(180deg, var(--gold-light) 0%, var(--gold) 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.gear-word {
+  font-size:11px; letter-spacing:0.2em; text-transform:uppercase;
+  color:var(--gray); margin-top:12px;
+}
+.gear-desc {
+  font-size:12px; line-height:1.6; color:rgba(240,236,228,0.4);
+  margin-top:12px;
+}
+
+/* PILLARS */
+.pillars-section { padding:80px 48px 120px; }
+.pillars-tabs {
+  display:flex; gap:0; margin-top:48px;
+  border-bottom:1px solid rgba(201,168,76,0.12);
+  overflow-x:auto;
+}
+.pillar-tab {
+  padding:16px 32px;
+  font-size:12px; letter-spacing:0.12em; text-transform:uppercase;
+  color:var(--gray); cursor:pointer;
+  border-bottom:2px solid transparent; margin-bottom:-1px;
+  white-space:nowrap;
+  transition:color 0.2s, border-color 0.2s;
+  background:none; border-left:none; border-right:none; border-top:none;
+}
+.pillar-tab.active, .pillar-tab:hover {
+  color:var(--gold-light); border-bottom-color:var(--gold);
+}
+.pillar-content {
+  display:none; padding-top:64px;
+  grid-template-columns:1fr 1fr; gap:80px; align-items:center;
+}
+.pillar-content.active { display:grid; }
+.pillar-content-title {
+  font-family:var(--font-display);
+  font-size:52px; font-weight:300; margin-bottom:24px;
+}
+.pillar-content-title em { color:var(--gold-light); font-style:italic; }
+.pillar-content-desc {
+  font-size:15px; line-height:1.9;
+  color:rgba(240,236,228,0.6);
+}
+.pillar-metrics { margin-top:40px; display:flex; gap:48px; }
+.pillar-metric-val {
+  font-family:var(--font-display); font-size:40px; font-weight:600;
+  color:var(--gold-light);
+}
+.pillar-metric-label {
+  font-size:11px; letter-spacing:0.15em; text-transform:uppercase;
+  color:var(--gray); margin-top:4px;
+}
+.pillar-visual {
+  aspect-ratio:1;
+  background:var(--card);
+  border:1px solid rgba(201,168,76,0.08);
+  display:flex; align-items:center; justify-content:center;
+  position:relative; overflow:hidden;
+}
+.pillar-visual-glow {
+  position:absolute; inset:0;
+  background: radial-gradient(circle at center, rgba(201,168,76,0.12) 0%, transparent 70%);
+}
+.pillar-visual-text {
+  font-family:var(--font-display);
+  font-size:96px; font-weight:600; line-height:1;
+  background:linear-gradient(135deg, rgba(201,168,76,0.3), rgba(201,168,76,0.06));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+
+/* ===================== INITIATIVE PAGE ===================== */
+.init-page-hero {
+  min-height:60vh; display:flex; flex-direction:column;
+  justify-content:flex-end; padding:160px 48px 80px;
+  position:relative; overflow:hidden;
+}
+.init-page-hero::before {
+  content:'';
+  position:absolute; inset:0;
+  background: radial-gradient(ellipse at 60% 40%, var(--green-glow) 0%, transparent 60%);
+}
+.back-btn {
+  position:absolute; top:100px; left:48px;
+  display:flex; align-items:center; gap:10px;
+  font-size:12px; letter-spacing:0.12em; text-transform:uppercase;
+  color:var(--gold); cursor:pointer; background:none; border:none;
+  transition:gap 0.2s;
+}
+.back-btn:hover { gap:16px; }
+.back-btn::before { content:'←'; font-size:16px; }
+.init-page-title {
+  font-family:var(--font-display);
+  font-size:clamp(48px,7vw,100px); font-weight:300;
+  line-height:0.9;
+}
+.init-page-title em { color:var(--gold-light); font-style:italic; }
+.init-page-sub {
+  font-size:14px; color:rgba(240,236,228,0.5);
+  margin-top:24px; max-width:500px; line-height:1.7;
+}
+.solutions-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(300px,1fr));
+  gap:2px; padding:48px;
+}
+.solution-card {
+  background:var(--card);
+  border:1px solid rgba(201,168,76,0.06);
+  padding:32px; cursor:pointer; overflow:hidden; position:relative;
+  transition:background 0.3s, transform 0.3s;
+}
+.solution-card:hover { background:var(--card2); transform:translateY(-4px); }
+.sol-badge {
+  display:inline-block;
+  padding:4px 12px;
+  border:1px solid rgba(201,168,76,0.3);
+  font-size:10px; letter-spacing:0.12em; text-transform:uppercase;
+  color:var(--gold); margin-bottom:20px; border-radius:2px;
+}
+.sol-icon {
+  width:44px; height:44px; border-radius:10px;
+  background: linear-gradient(135deg, var(--gold-dim), rgba(201,168,76,0.05));
+  border:1px solid rgba(201,168,76,0.15);
+  display:flex; align-items:center; justify-content:center;
+  margin-bottom:20px; font-size:18px;
+}
+.sol-title {
+  font-family:var(--font-display); font-size:22px; font-weight:400; margin-bottom:10px;
+}
+.sol-desc {
+  font-size:13px; line-height:1.7; color:rgba(240,236,228,0.5);
+}
+.sol-footer {
+  margin-top:24px; padding-top:20px;
+  border-top:1px solid rgba(201,168,76,0.08);
+  display:flex; align-items:center; justify-content:space-between;
+}
+.sol-division {
+  font-size:10px; letter-spacing:0.1em; text-transform:uppercase; color:var(--gray);
+}
+.sol-arrow { color:var(--gold); font-size:18px; }
+
+/* ===================== SOLUTION DETAIL ===================== */
+.sol-detail-hero {
+  min-height:70vh;
+  display:flex; flex-direction:column; justify-content:flex-end;
+  padding:160px 48px 80px; position:relative; overflow:hidden;
+}
+.sol-detail-hero::before {
+  content:'';
+  position:absolute; inset:0;
+  background: linear-gradient(to top, var(--black) 0%, rgba(0,0,0,0.3) 100%);
+}
+.sol-detail-hero::after {
+  content:'';
+  position:absolute; inset:0; z-index:-1;
+  background: radial-gradient(ellipse at 40% 30%, rgba(201,168,76,0.08) 0%, transparent 60%),
+              radial-gradient(ellipse at 80% 70%, var(--green-glow) 0%, transparent 50%);
+}
+.sol-detail-content { position:relative; z-index:1; }
+.sol-detail-badge {
+  display:inline-flex; gap:12px; align-items:center;
+  margin-bottom:24px;
+}
+.sol-detail-badge span {
+  font-size:10px; letter-spacing:0.2em; text-transform:uppercase;
+  color:var(--gold); padding:4px 14px;
+  border:1px solid rgba(201,168,76,0.3);
+}
+.sol-detail-title {
+  font-family:var(--font-display);
+  font-size:clamp(48px,7vw,96px); font-weight:300; line-height:0.95;
+}
+.sol-detail-title em { color:var(--gold-light); font-style:italic; }
+.sol-detail-tagline {
+  font-size:18px; color:rgba(240,236,228,0.6);
+  margin-top:20px; max-width:600px; line-height:1.6;
+}
+
+/* APP STORE STYLE CONTENT */
+.app-store-body { padding:0 48px 120px; }
+.app-store-meta {
+  display:flex; gap:48px; padding:40px 0;
+  border-top:1px solid rgba(201,168,76,0.08);
+  border-bottom:1px solid rgba(201,168,76,0.08);
+}
+.meta-item { text-align:center; }
+.meta-val {
+  font-family:var(--font-display); font-size:28px; color:var(--gold-light);
+}
+.meta-label {
+  font-size:10px; letter-spacing:0.15em; text-transform:uppercase;
+  color:var(--gray); margin-top:4px;
+}
+.app-section-title {
+  font-family:var(--font-display); font-size:32px; font-weight:300;
+  margin-bottom:24px;
+}
+.app-section-title em { color:var(--gold-light); font-style:italic; }
+.content-block { margin-top:64px; }
+.content-text {
+  font-size:15px; line-height:1.9; color:rgba(240,236,228,0.65);
+  max-width:700px;
+}
+.gallery-grid {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:2px; margin-top:32px;
+}
+.gallery-item {
+  aspect-ratio:16/10;
+  background:var(--card);
+  border:1px solid rgba(201,168,76,0.06);
+  display:flex; align-items:center; justify-content:center;
+  position:relative; overflow:hidden;
+}
+.gallery-item::before {
+  content:''; position:absolute; inset:0;
+  background: radial-gradient(circle at center, var(--gold-dim), transparent 70%);
+}
+.gallery-num {
+  font-family:var(--font-display); font-size:32px;
+  color:rgba(201,168,76,0.15);
+}
+.executive-quote {
+  margin-top:64px; padding:56px;
+  background:var(--card); border:1px solid rgba(201,168,76,0.1);
+  position:relative; overflow:hidden;
+}
+.executive-quote::before {
+  content:'"';
+  position:absolute; top:-20px; left:32px;
+  font-family:var(--font-display); font-size:200px; font-weight:600;
+  color:rgba(201,168,76,0.04); line-height:1;
+}
+.quote-text {
+  font-family:var(--font-display); font-size:clamp(20px,2.5vw,32px);
+  font-weight:300; font-style:italic; line-height:1.5;
+  color:var(--gold-light); position:relative;
+}
+.quote-author { margin-top:28px; }
+.quote-author-name { font-size:14px; font-weight:500; }
+.quote-author-title { font-size:11px; letter-spacing:0.1em; color:var(--gold); margin-top:4px; }
+
+.two-col { display:grid; grid-template-columns:1fr 1fr; gap:64px; margin-top:64px; }
+.challenge-box, .solution-box {
+  padding:40px; background:var(--card);
+  border:1px solid rgba(201,168,76,0.06);
+}
+.challenge-box h3, .solution-box h3 {
+  font-family:var(--font-display); font-size:24px; margin-bottom:16px;
+}
+.challenge-box h3 em, .solution-box h3 em { color:var(--gold-light); font-style:italic; }
+
+.impact-strip {
+  display:grid; grid-template-columns:repeat(4,1fr); gap:2px; margin-top:48px;
+}
+.impact-box {
+  background:var(--card); padding:40px 32px;
+  border:1px solid rgba(201,168,76,0.06); text-align:center;
+}
+.impact-val {
+  font-family:var(--font-display); font-size:48px; font-weight:600;
+  background:linear-gradient(135deg,var(--gold-light),var(--gold));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.impact-label {
+  font-size:11px; letter-spacing:0.15em; text-transform:uppercase;
+  color:var(--gray); margin-top:8px;
+}
+
+/* ANIMATIONS */
+@keyframes fadeUp {
+  to { opacity:1; transform:translateY(0); }
+}
+
+/* FOOTER */
+footer {
+  padding:64px 48px;
+  border-top:1px solid rgba(201,168,76,0.08);
+  display:flex; align-items:center; justify-content:space-between;
+}
+.footer-copy {
+  font-size:12px; color:var(--gray); letter-spacing:0.08em;
+}
+.footer-logo {
+  font-family:var(--font-display); font-size:14px; letter-spacing:0.15em;
+  color:rgba(240,236,228,0.4);
+}
+
+/* MOBILE */
+@media (max-width:768px) {
+  nav { padding:16px 24px; }
+  .nav-links { display:none; }
+  section, .app-store-body { padding:80px 24px; }
+  .overview-section { grid-template-columns:1fr; gap:48px; }
+  .stats-grid { grid-template-columns:1fr 1fr; }
+  .initiatives-grid { grid-template-columns:1fr; }
+  .gear-row { flex-direction:column; align-items:center; }
+  .gear-letter { max-width:100%; width:100%; }
+  .two-col { grid-template-columns:1fr; }
+  .impact-strip { grid-template-columns:1fr 1fr; }
+  .gallery-grid { grid-template-columns:1fr; }
+  .pillar-content { grid-template-columns:1fr; }
+  footer { flex-direction:column; gap:16px; text-align:center; }
+  .sol-detail-hero, .init-page-hero { padding-left:24px; padding-right:24px; }
+  .solutions-grid { padding:24px; grid-template-columns:1fr; }
+  .app-store-meta { flex-wrap:wrap; }
+  .back-btn { left:24px; }
+}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<canvas id="starfield"></canvas>
+
+<nav id="navbar">
+  <div class="nav-logo" onclick="showPage('home')">
+    <div class="nav-logo-mark"></div>
+    <span><em>O'S</em> DIGITAL UNIVERSE</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#" onclick="showPage('home');scrollTo('#overview')">Overview</a></li>
+    <li><a href="#" onclick="showPage('home');scrollTo('#initiatives')">Initiatives</a></li>
+    <li><a href="#" onclick="showPage('home');scrollTo('#people')">Our People</a></li>
+    <li><a href="#" onclick="showPage('home');scrollTo('#strategy')">Strategy</a></li>
+  </ul>
+  <button class="nav-cta" onclick="showPage('home');scrollTo('#initiatives')">Explore Initiatives</button>
+</nav>
+
+<!-- ===================== HOME PAGE ===================== -->
+<div class="page active" id="page-home">
+
+  <!-- HERO -->
+  <section class="hero">
+    <p class="hero-tagline">Welcome to the Future of Enterprise Technology</p>
+    <h1 class="hero-title">
+      O'S <span class="hero-star"></span> <em>Digital</em><br>Universe
+    </h1>
+    <p class="hero-sub">Built · To Survive · Everywhere</p>
+    <div class="hero-scroll">
+      <span>Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- OVERVIEW -->
+  <section id="overview" style="padding:120px 48px;">
+    <div class="overview-section">
+      <div class="overview-text reveal">
+        <p class="section-label">Who We Are</p>
+        <h2 class="section-title">We're <em>Tech</em></h2>
+        <p>O'S Digital Universe is the technology transformation arm driving enterprise evolution across the digital frontier. We architect the systems, platforms, and intelligence that power tomorrow's most ambitious organizations.</p>
+        <p style="margin-top:16px;">From AI-powered automation to cloud-native infrastructure, we deliver end-to-end digital capability across every layer of the enterprise stack — enabling businesses to move faster, operate smarter, and compete without limits.</p>
+        <p class="highlight">O'S Digital Universe navigates the complexity of digital transformation, turning vision into execution and execution into impact.</p>
+      </div>
+      <div class="stats-grid reveal reveal-delay-2">
+        <div class="stat-box">
+          <div class="stat-number">100+</div>
+          <div class="stat-label">Projects Delivered</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-number">2K+</div>
+          <div class="stat-label">Active Users</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-number">18</div>
+          <div class="stat-label">Countries Reached</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-number">94%</div>
+          <div class="stat-label">Satisfaction Rate</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- INITIATIVES -->
+  <section id="initiatives" class="initiatives-section">
+    <div class="reveal">
+      <p class="section-label">The Paths We Chart</p>
+      <h2 class="section-title">Our <em>Initiatives</em></h2>
+    </div>
+    <div class="initiatives-grid">
+      <div class="initiative-card reveal reveal-delay-1" onclick="showInitiative('ai')">
+        <span class="init-count">01</span>
+        <div class="init-icon"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+        <h3 class="init-title">AI & Automation</h3>
+        <p class="init-desc">Intelligent systems that learn, adapt, and act — transforming manual complexity into autonomous precision.</p>
+        <div class="init-arrow">→</div>
+      </div>
+      <div class="initiative-card reveal reveal-delay-2" onclick="showInitiative('platforms')">
+        <span class="init-count">02</span>
+        <div class="init-icon"><svg viewBox="0 0 24 24" stroke-width="1.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></div>
+        <h3 class="init-title">Platforms & Applications</h3>
+        <p class="init-desc">Scalable digital platforms and enterprise applications built to perform at the edge of innovation.</p>
+        <div class="init-arrow">→</div>
+      </div>
+      <div class="initiative-card reveal reveal-delay-3" onclick="showInitiative('data')">
+        <span class="init-count">03</span>
+        <div class="init-icon"><svg viewBox="0 0 24 24" stroke-width="1.5"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div>
+        <h3 class="init-title">Data Solutions</h3>
+        <p class="init-desc">From raw signals to strategic intelligence — we build the data fabric that makes decisions possible.</p>
+        <div class="init-arrow">→</div>
+      </div>
+      <div class="initiative-card reveal reveal-delay-1" onclick="showInitiative('infra')">
+        <span class="init-count">04</span>
+        <div class="init-icon"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <h3 class="init-title">Infrastructure & Security</h3>
+        <p class="init-desc">Resilient, hardened infrastructure that forms the bedrock of enterprise digital capability.</p>
+        <div class="init-arrow">→</div>
+      </div>
+      <div class="initiative-card reveal reveal-delay-2" onclick="showInitiative('workplace')">
+        <span class="init-count">05</span>
+        <div class="init-icon"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M20 7H4a2 2 0 00-2 2v6a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg></div>
+        <h3 class="init-title">Workplace Technology</h3>
+        <p class="init-desc">Modern digital workplaces that elevate collaboration, productivity, and employee experience.</p>
+        <div class="init-arrow">→</div>
+      </div>
+      <div class="initiative-card reveal reveal-delay-3" onclick="showInitiative('channels')">
+        <span class="init-count">06</span>
+        <div class="init-icon"><svg viewBox="0 0 24 24" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg></div>
+        <h3 class="init-title">Digital Channels</h3>
+        <p class="init-desc">Omnichannel digital experiences that connect customers, partners, and stakeholders to what matters.</p>
+        <div class="init-arrow">→</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- OUR PEOPLE -->
+  <section id="people" class="people-section">
+    <div class="reveal">
+      <p class="section-label">The Minds Behind the Mission</p>
+      <h2 class="section-title">Our <em>People</em></h2>
+    </div>
+    <div class="people-scroll-container reveal reveal-delay-1">
+      <div class="person-card">
+        <div class="person-photo"><div class="person-avatar">KA</div></div>
+        <div class="person-info">
+          <div class="person-name">Khalid Al-Rashidi</div>
+          <div class="person-title">Chief Digital Officer</div>
+          <div class="person-bio">Visionary leader driving enterprise-wide digital transformation with 20+ years in technology strategy.</div>
+        </div>
+      </div>
+      <div class="person-card">
+        <div class="person-photo"><div class="person-avatar">SA</div></div>
+        <div class="person-info">
+          <div class="person-name">Sara Al-Otaibi</div>
+          <div class="person-title">Head of AI & Automation</div>
+          <div class="person-bio">Pioneer in enterprise AI adoption, leading teams that deploy intelligent systems at scale.</div>
+        </div>
+      </div>
+      <div class="person-card">
+        <div class="person-photo"><div class="person-avatar">FN</div></div>
+        <div class="person-info">
+          <div class="person-name">Faisal Al-Nasser</div>
+          <div class="person-title">VP, Data & Analytics</div>
+          <div class="person-bio">Architect of enterprise data platforms, transforming raw data into strategic organizational capital.</div>
+        </div>
+      </div>
+      <div class="person-card">
+        <div class="person-photo"><div class="person-avatar">LM</div></div>
+        <div class="person-info">
+          <div class="person-name">Lina Mohammed</div>
+          <div class="person-title">Director, Digital Channels</div>
+          <div class="person-bio">Shaping omnichannel experiences that redefine how enterprises engage with customers and partners.</div>
+        </div>
+      </div>
+      <div class="person-card">
+        <div class="person-photo"><div class="person-avatar">TZ</div></div>
+        <div class="person-info">
+          <div class="person-name">Tariq Al-Zahrani</div>
+          <div class="person-title">Head of Infrastructure</div>
+          <div class="person-bio">Cloud-native infrastructure expert building secure, resilient foundations for digital enterprise.</div>
+        </div>
+      </div>
+      <div class="person-card">
+        <div class="person-photo"><div class="person-avatar">NB</div></div>
+        <div class="person-info">
+          <div class="person-name">Noura Al-Bassam</div>
+          <div class="person-title">Strategy & Innovation Lead</div>
+          <div class="person-bio">Connecting strategic vision to technology execution, ensuring every initiative delivers lasting impact.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- STRATEGY -->
+  <section id="strategy" class="strategy-section">
+    <div class="reveal">
+      <p class="section-label" style="justify-content:center;">Looking Forward</p>
+      <h2 class="section-title">Our <em>Strategy</em></h2>
+      <div class="strategy-year">For 2011 & Beyond</div>
+    </div>
+    <div class="gear-row reveal reveal-delay-1">
+      <div class="gear-letter">
+        <div class="gear-char">G</div>
+        <div class="gear-word">Grow</div>
+        <div class="gear-desc">Expand capability, capacity, and reach across all digital domains</div>
+      </div>
+      <div class="gear-letter">
+        <div class="gear-char">E</div>
+        <div class="gear-word">Evolve</div>
+        <div class="gear-desc">Continuously transform technology and operating models</div>
+      </div>
+      <div class="gear-letter">
+        <div class="gear-char">A</div>
+        <div class="gear-word">Accelerate</div>
+        <div class="gear-desc">Speed delivery of value across every initiative and platform</div>
+      </div>
+      <div class="gear-letter">
+        <div class="gear-char">R</div>
+        <div class="gear-word">Reinvent</div>
+        <div class="gear-desc">Challenge conventions to build what has never existed before</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PILLARS -->
+  <section class="pillars-section">
+    <div class="reveal">
+      <p class="section-label">Strategic Framework</p>
+      <h2 class="section-title">Strategy <em>Pillars</em></h2>
+    </div>
+    <div class="pillars-tabs reveal reveal-delay-1">
+      <button class="pillar-tab active" onclick="switchPillar('boost',this)">Boost</button>
+      <button class="pillar-tab" onclick="switchPillar('harmonize',this)">Harmonize</button>
+      <button class="pillar-tab" onclick="switchPillar('strengthen',this)">Strengthen</button>
+      <button class="pillar-tab" onclick="switchPillar('optimize',this)">Optimize</button>
+      <button class="pillar-tab" onclick="switchPillar('uplift',this)">Uplift</button>
+      <button class="pillar-tab" onclick="switchPillar('reinvent',this)">Reinvent</button>
+    </div>
+    <div id="pillar-boost" class="pillar-content active">
+      <div>
+        <h3 class="pillar-content-title"><em>Boost</em> Performance</h3>
+        <p class="pillar-content-desc">Accelerate outcomes across every layer of the digital enterprise by amplifying capability, throughput, and velocity. The Boost pillar targets high-leverage interventions that deliver measurable improvement in speed, quality, and volume of digital output — enabling teams to do more with less, faster than ever before.</p>
+        <div class="pillar-metrics">
+          <div><div class="pillar-metric-val">3×</div><div class="pillar-metric-label">Faster Delivery</div></div>
+          <div><div class="pillar-metric-val">40%</div><div class="pillar-metric-label">Cost Reduction</div></div>
+          <div><div class="pillar-metric-val">99.9%</div><div class="pillar-metric-label">Uptime Target</div></div>
+        </div>
+      </div>
+      <div class="pillar-visual">
+        <div class="pillar-visual-glow"></div>
+        <div class="pillar-visual-text">B</div>
+      </div>
+    </div>
+    <div id="pillar-harmonize" class="pillar-content">
+      <div>
+        <h3 class="pillar-content-title"><em>Harmonize</em> Systems</h3>
+        <p class="pillar-content-desc">Create seamless integration across platforms, data sources, and teams. Harmonize eliminates silos and aligns the enterprise around unified digital standards, enabling coherent experiences and consistent data flows from edge to core.</p>
+        <div class="pillar-metrics">
+          <div><div class="pillar-metric-val">80+</div><div class="pillar-metric-label">Systems Integrated</div></div>
+          <div><div class="pillar-metric-val">100%</div><div class="pillar-metric-label">API Coverage</div></div>
+        </div>
+      </div>
+      <div class="pillar-visual">
+        <div class="pillar-visual-glow"></div>
+        <div class="pillar-visual-text">H</div>
+      </div>
+    </div>
+    <div id="pillar-strengthen" class="pillar-content">
+      <div>
+        <h3 class="pillar-content-title"><em>Strengthen</em> Foundations</h3>
+        <p class="pillar-content-desc">Build unshakeable digital infrastructure — secure, resilient, and ready for any demand. Strengthen focuses on hardening the core: cloud architecture, cybersecurity posture, data governance, and operational resilience across all critical systems.</p>
+        <div class="pillar-metrics">
+          <div><div class="pillar-metric-val">Zero</div><div class="pillar-metric-label">Critical Incidents</div></div>
+          <div><div class="pillar-metric-val">ISO</div><div class="pillar-metric-label">27001 Certified</div></div>
+        </div>
+      </div>
+      <div class="pillar-visual">
+        <div class="pillar-visual-glow"></div>
+        <div class="pillar-visual-text">S</div>
+      </div>
+    </div>
+    <div id="pillar-optimize" class="pillar-content">
+      <div>
+        <h3 class="pillar-content-title"><em>Optimize</em> Operations</h3>
+        <p class="pillar-content-desc">Drive continuous improvement through data-driven decision-making and intelligent process refinement. Optimize applies lean principles and AI-assisted analytics to reduce waste, eliminate friction, and maximize the return on every digital investment.</p>
+        <div class="pillar-metrics">
+          <div><div class="pillar-metric-val">60%</div><div class="pillar-metric-label">Process Efficiency</div></div>
+          <div><div class="pillar-metric-val">SAR 2B+</div><div class="pillar-metric-label">Value Realized</div></div>
+        </div>
+      </div>
+      <div class="pillar-visual">
+        <div class="pillar-visual-glow"></div>
+        <div class="pillar-visual-text">O</div>
+      </div>
+    </div>
+    <div id="pillar-uplift" class="pillar-content">
+      <div>
+        <h3 class="pillar-content-title"><em>Uplift</em> People</h3>
+        <p class="pillar-content-desc">Elevate every individual's digital capability through world-class tools, training, and technology. Uplift ensures our people and partners are empowered — not replaced — by digital progress, building a culture of continuous learning and adaptability.</p>
+        <div class="pillar-metrics">
+          <div><div class="pillar-metric-val">5K+</div><div class="pillar-metric-label">Employees Upskilled</div></div>
+          <div><div class="pillar-metric-val">92%</div><div class="pillar-metric-label">Adoption Rate</div></div>
+        </div>
+      </div>
+      <div class="pillar-visual">
+        <div class="pillar-visual-glow"></div>
+        <div class="pillar-visual-text">U</div>
+      </div>
+    </div>
+    <div id="pillar-reinvent" class="pillar-content">
+      <div>
+        <h3 class="pillar-content-title"><em>Reinvent</em> the Model</h3>
+        <p class="pillar-content-desc">Challenge the status quo and reimagine what's possible across products, services, and business models. Reinvent is the innovation engine of our strategy — creating space for bold experiments, disruptive thinking, and ventures that redefine entire categories.</p>
+        <div class="pillar-metrics">
+          <div><div class="pillar-metric-val">24</div><div class="pillar-metric-label">Active Ventures</div></div>
+          <div><div class="pillar-metric-val">7</div><div class="pillar-metric-label">Industry Firsts</div></div>
+        </div>
+      </div>
+      <div class="pillar-visual">
+        <div class="pillar-visual-glow"></div>
+        <div class="pillar-visual-text">R</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-logo">O'S Digital Universe</div>
+    <div class="footer-copy">© 2025 O'S Digital Universe. All rights reserved.</div>
+    <div class="footer-copy">Built to survive. Everywhere.</div>
+  </footer>
+</div>
+
+<!-- ===================== INITIATIVE PAGE ===================== -->
+<div class="page" id="page-initiative">
+  <div class="init-page-hero">
+    <button class="back-btn" onclick="showPage('home')">Back to Universe</button>
+    <p class="section-label" id="init-label">Initiative</p>
+    <h1 class="init-page-title" id="init-title">AI & <em>Automation</em></h1>
+    <p class="init-page-sub" id="init-desc">Intelligent systems that learn, adapt, and act — transforming manual complexity into autonomous precision across every enterprise workflow.</p>
+  </div>
+  <div class="solutions-grid" id="solutions-grid">
+    <!-- Populated by JS -->
+  </div>
+  <footer>
+    <div class="footer-logo">O'S Digital Universe</div>
+    <div class="footer-copy">© 2025 O'S Digital Universe. All rights reserved.</div>
+  </footer>
+</div>
+
+<!-- ===================== SOLUTION DETAIL PAGE ===================== -->
+<div class="page" id="page-solution">
+  <div class="sol-detail-hero">
+    <div class="sol-detail-content">
+      <button class="back-btn" id="sol-back-btn" onclick="goBackToInitiative()">Back to Initiative</button>
+      <div class="sol-detail-badge">
+        <span id="sol-initiative-badge">AI & Automation</span>
+        <span id="sol-division-badge">Technology Division</span>
+      </div>
+      <h1 class="sol-detail-title" id="sol-title">Intelligent <em>Process</em> Hub</h1>
+      <p class="sol-detail-tagline" id="sol-tagline">Centralizing AI-powered process orchestration across the enterprise for unified, scalable automation.</p>
+    </div>
+  </div>
+  <div class="app-store-body">
+    <div class="app-store-meta">
+      <div class="meta-item"><div class="meta-val" id="sol-meta-1">2024</div><div class="meta-label">Launched</div></div>
+      <div class="meta-item"><div class="meta-val" id="sol-meta-2">Enterprise</div><div class="meta-label">Category</div></div>
+      <div class="meta-item"><div class="meta-val" id="sol-meta-3">★ 4.8</div><div class="meta-label">Rating</div></div>
+      <div class="meta-item"><div class="meta-val" id="sol-meta-4">12</div><div class="meta-label">Divisions</div></div>
+      <div class="meta-item"><div class="meta-val" id="sol-meta-5">Active</div><div class="meta-label">Status</div></div>
+    </div>
+
+    <div class="content-block reveal">
+      <h2 class="app-section-title">Over<em>view</em></h2>
+      <p class="content-text" id="sol-overview">The Intelligent Process Hub serves as the central nervous system for enterprise-wide automation, connecting AI models, robotic process automation, and workflow orchestration into a single, cohesive platform. Built for scale, it enables any team across the organization to automate, monitor, and optimize their most complex processes.</p>
+    </div>
+
+    <div class="content-block reveal">
+      <h2 class="app-section-title">Gal<em>lery</em></h2>
+      <div class="gallery-grid">
+        <div class="gallery-item"><div class="gallery-num">01</div></div>
+        <div class="gallery-item"><div class="gallery-num">02</div></div>
+        <div class="gallery-item"><div class="gallery-num">03</div></div>
+      </div>
+    </div>
+
+    <div class="executive-quote reveal">
+      <p class="quote-text" id="sol-quote">"This platform has fundamentally changed how we think about enterprise automation — it's not a tool, it's an entirely new way of operating."</p>
+      <div class="quote-author">
+        <div class="quote-author-name" id="sol-quote-author">Khalid Al-Rashidi</div>
+        <div class="quote-author-title" id="sol-quote-title">Chief Digital Officer, O'S Digital Universe</div>
+      </div>
+    </div>
+
+    <div class="two-col reveal">
+      <div class="challenge-box">
+        <h3>The <em>Challenge</em></h3>
+        <p class="content-text" id="sol-challenge">Manual processes across 40+ departments created operational bottlenecks, inconsistency, and significant cost overhead. Each division operated with its own disconnected tools, making enterprise-wide visibility impossible.</p>
+      </div>
+      <div class="solution-box">
+        <h3>The <em>Solution</em></h3>
+        <p class="content-text" id="sol-solution">We deployed a unified AI orchestration layer connecting 80+ existing systems through a no-code automation builder, intelligent decision engine, and real-time analytics dashboard — enabling any team to build, deploy, and monitor automations within hours.</p>
+      </div>
+    </div>
+
+    <div class="content-block reveal">
+      <h2 class="app-section-title">The Im<em>pact</em></h2>
+      <div class="impact-strip">
+        <div class="impact-box"><div class="impact-val" id="imp-1">74%</div><div class="impact-label">Process Time Reduced</div></div>
+        <div class="impact-box"><div class="impact-val" id="imp-2">SAR 180M</div><div class="impact-label">Cost Savings</div></div>
+        <div class="impact-box"><div class="impact-val" id="imp-3">2,400+</div><div class="impact-label">Automations Live</div></div>
+        <div class="impact-box"><div class="impact-val" id="imp-4">99.7%</div><div class="impact-label">Accuracy Rate</div></div>
+      </div>
+    </div>
+
+    <div class="content-block reveal" id="awards-block" style="display:none;">
+      <h2 class="app-section-title">A<em>wards</em></h2>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:24px;">
+        <div style="padding:24px 32px;background:var(--card);border:1px solid rgba(201,168,76,0.15);text-align:center;">
+          <div style="font-family:var(--font-display);font-size:16px;color:var(--gold-light);">Best AI Implementation</div>
+          <div style="font-size:11px;color:var(--gray);margin-top:6px;letter-spacing:0.1em;">GITEX 2024</div>
+        </div>
+        <div style="padding:24px 32px;background:var(--card);border:1px solid rgba(201,168,76,0.15);text-align:center;">
+          <div style="font-family:var(--font-display);font-size:16px;color:var(--gold-light);">Digital Innovation Award</div>
+          <div style="font-size:11px;color:var(--gray);margin-top:6px;letter-spacing:0.1em;">Saudi ICT Summit 2024</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-block reveal">
+      <h2 class="app-section-title">More from this <em>Initiative</em></h2>
+      <div class="solutions-grid" id="more-solutions" style="padding:0;margin-top:32px;"></div>
+    </div>
+  </div>
+  <footer>
+    <div class="footer-logo">O'S Digital Universe</div>
+    <div class="footer-copy">© 2025 O'S Digital Universe.</div>
+  </footer>
+</div>
+
+<script>
+// ===================== STAR FIELD =====================
+const canvas = document.getElementById('starfield');
+const ctx = canvas.getContext('2d');
+let stars = [];
+let W, H;
+
+function resizeCanvas() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+function initStars() {
+  stars = [];
+  for(let i=0;i<200;i++) {
+    stars.push({
+      x: Math.random()*W, y: Math.random()*H,
+      r: Math.random()*1.2+0.2,
+      a: Math.random(),
+      speed: Math.random()*0.3+0.05,
+      dx: (Math.random()-0.5)*0.15,
+      dy: (Math.random()-0.5)*0.15
+    });
+  }
+}
+function drawStars() {
+  ctx.clearRect(0,0,W,H);
+  stars.forEach(s => {
+    s.a += s.speed * 0.01;
+    if(s.a>1) s.a=0;
+    s.x += s.dx; s.y += s.dy;
+    if(s.x<0) s.x=W; if(s.x>W) s.x=0;
+    if(s.y<0) s.y=H; if(s.y>H) s.y=0;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(245,223,160,${s.a * 0.6})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+resizeCanvas(); initStars(); drawStars();
+window.addEventListener('resize', () => { resizeCanvas(); initStars(); });
+
+// ===================== CURSOR =====================
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0, rx=0,ry=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+(function animateCursor() {
+  cursor.style.left = mx+'px'; cursor.style.top = my+'px';
+  rx += (mx-rx)*0.12; ry += (my-ry)*0.12;
+  ring.style.left = rx+'px'; ring.style.top = ry+'px';
+  requestAnimationFrame(animateCursor);
+})();
+document.querySelectorAll('button,a,.initiative-card,.solution-card,.person-card,.gear-letter,.pillar-tab').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.style.transform='translate(-50%,-50%) scale(2)'; });
+  el.addEventListener('mouseleave', () => { cursor.style.transform='translate(-50%,-50%) scale(1)'; });
+});
+
+// ===================== SCROLL =====================
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+});
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, {threshold:0.1, rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+function scrollTo(sel) {
+  setTimeout(() => { const el=document.querySelector(sel); if(el) el.scrollIntoView({behavior:'smooth'}); }, 100);
+}
+
+// ===================== DATA =====================
+const initiatives = {
+  ai: {
+    label:'Initiative 01', title:'AI & <em>Automation</em>',
+    desc:'Intelligent systems that learn, adapt, and act — transforming manual complexity into autonomous precision across every enterprise workflow.',
+    solutions:[
+      { id:'iph', icon:'🤖', badge:'AI Platform', title:'Intelligent Process Hub', desc:'Unified AI orchestration platform connecting all enterprise automations into a single, measurable system.', division:'Technology Division', hasAward:true,
+        quote:'"This platform has fundamentally changed how we think about enterprise automation — it\'s not a tool, it\'s an entirely new way of operating."', quoteAuthor:'Khalid Al-Rashidi', quoteTitle:'Chief Digital Officer',
+        overview:'The Intelligent Process Hub serves as the central nervous system for enterprise-wide automation, connecting AI models, RPA, and workflow orchestration into a cohesive platform built for scale.',
+        challenge:'Manual processes across 40+ departments created operational bottlenecks, inconsistency, and significant cost overhead.',
+        solution:'We deployed a unified AI orchestration layer connecting 80+ systems through a no-code automation builder, intelligent decision engine, and real-time analytics.',
+        impacts:['74%','SAR 180M','2,400+','99.7%'], impactLabels:['Process Time Reduced','Cost Savings','Automations Live','Accuracy Rate'],
+        meta:['2024','Enterprise','★ 4.8','12','Active']},
+      { id:'nlp', icon:'💬', badge:'Language AI', title:'NLP Command Center', desc:'Natural language processing suite enabling enterprise-wide conversational interfaces and document intelligence.', division:'Digital Experience',
+        quote:'"Language is now our most powerful API."', quoteAuthor:'Sara Al-Otaibi', quoteTitle:'Head of AI & Automation',
+        overview:'The NLP Command Center powers all language-based AI capabilities across the enterprise — from intelligent document processing to conversational AI agents deployed across customer and employee touchpoints.',
+        challenge:'Unstructured data across thousands of documents and communications was inaccessible, unindexed, and creating decision-making blind spots.',
+        solution:'An enterprise NLP platform with multi-language support, document intelligence APIs, and plug-and-play conversational modules deployable in any business context.',
+        impacts:['92%','50M+','6 langs','<0.5s'], impactLabels:['Extraction Accuracy','Documents Processed','Supported','Avg Response'],
+        meta:['2023','Language AI','★ 4.9','8','Active']},
+      { id:'vis', icon:'👁', badge:'Computer Vision', title:'Visual Intelligence Suite', desc:'Real-time computer vision for quality assurance, safety monitoring, and asset inspection across operations.', division:'Operations',
+        quote:'"We see things we never could before."', quoteAuthor:'Tariq Al-Zahrani', quoteTitle:'Head of Infrastructure',
+        overview:'A comprehensive computer vision platform providing real-time visual analysis for operational monitoring, quality control, and predictive maintenance across physical and digital assets.',
+        challenge:'Manual visual inspection processes were slow, inconsistent, and unable to operate at the scale and speed required by modern operations.',
+        solution:'Edge-deployed vision AI models with cloud-synchronized analytics, custom training pipelines, and live dashboard monitoring for operations teams.',
+        impacts:['98%','60%','24/7','3×'], impactLabels:['Detection Accuracy','Defect Reduction','Monitoring','Faster Inspection'],
+        meta:['2024','Vision AI','★ 4.7','6','Active']}
+    ]
+  },
+  platforms: {
+    label:'Initiative 02', title:'Platforms & <em>Applications</em>',
+    desc:'Scalable digital platforms and enterprise applications built to perform at the edge of innovation.',
+    solutions:[
+      { id:'ecp', icon:'⚡', badge:'Enterprise Platform', title:'Enterprise Core Platform', desc:'The foundational enterprise platform powering all internal operations, workflows, and data exchange across the organization.', division:'Technology',
+        quote:'"One platform. Every operation."', quoteAuthor:'Khalid Al-Rashidi', quoteTitle:'Chief Digital Officer',
+        overview:'Enterprise Core Platform is the unified digital backbone that consolidates fragmented operational systems into a single, API-first, cloud-native platform supporting thousands of concurrent users.',
+        challenge:'Legacy systems created data silos, high maintenance costs, and friction that slowed every business unit.',
+        solution:'A microservices-based enterprise platform built on cloud-native principles, enabling modular growth, real-time integration, and zero-downtime deployments.',
+        impacts:['99.99%','70%','50+','10×'], impactLabels:['Uptime','Cost Reduction','Integrations','Performance Gain'],
+        meta:['2022','Platform','★ 4.6','All Divisions','Active']},
+      { id:'mob', icon:'📱', badge:'Mobile App', title:'Workforce Mobile Hub', desc:'The enterprise mobile application bringing every system, workflow, and communication into the palm of every employee.', division:'Digital Experience',
+        quote:'"Our people now carry the entire enterprise in their pocket."', quoteAuthor:'Noura Al-Bassam', quoteTitle:'Strategy & Innovation Lead',
+        overview:'A unified enterprise mobile application delivering real-time access to HR, operations, approvals, and communications — available on iOS and Android with offline capability.',
+        challenge:'Employees spent hours navigating multiple systems from desktop-only interfaces, creating delays and reducing productivity.',
+        solution:'A cross-platform mobile app built on a unified design system, providing SSO access to all enterprise services with offline-first architecture.',
+        impacts:['4.8★','85%','2 hrs/day','10K+'], impactLabels:['App Store Rating','Adoption Rate','Time Saved','Daily Users'],
+        meta:['2023','Mobile','★ 4.8','6','Active']}
+    ]
+  },
+  data: {
+    label:'Initiative 03', title:'Data <em>Solutions</em>',
+    desc:'From raw signals to strategic intelligence — we build the data fabric that makes decisions possible.',
+    solutions:[
+      { id:'dlk', icon:'📊', badge:'Data Platform', title:'Enterprise Data Lake', desc:'The unified data foundation storing, governing, and serving petabytes of enterprise data for analytics and AI.', division:'Data & Analytics',
+        quote:'"Every insight now starts from a single source of truth."', quoteAuthor:'Faisal Al-Nasser', quoteTitle:'VP, Data & Analytics',
+        overview:'A cloud-native data lake architecture consolidating all enterprise data sources into a governed, scalable, and queryable repository, enabling real-time and historical analytics at any scale.',
+        challenge:'Data existed in isolated systems with inconsistent definitions, poor quality, and no single version of the truth for enterprise reporting.',
+        solution:'A lakehouse architecture on cloud infrastructure with automated data pipelines, quality monitoring, and a business-friendly semantic layer.',
+        impacts:['5PB+','99.9%','300+','<2s'], impactLabels:['Data Managed','Data Quality','Data Sources','Query Time'],
+        meta:['2023','Data Platform','★ 4.7','All','Active']},
+      { id:'bi', icon:'📈', badge:'Analytics', title:'Executive Intelligence Dashboard', desc:'Real-time strategic dashboards giving leadership instant visibility into organizational performance and KPIs.', division:'Strategy',
+        quote:'"I can see the entire organization in one view."', quoteAuthor:'Khalid Al-Rashidi', quoteTitle:'Chief Digital Officer',
+        overview:'A board-level analytics platform providing real-time KPI monitoring, predictive trends, and scenario modeling — designed for decision-makers who need clarity at a glance.',
+        challenge:'Leadership relied on weekly manual reports, leading to delayed decisions and strategic blind spots in a fast-moving environment.',
+        solution:'Self-serve analytics with AI-powered anomaly detection, automated narrative generation, and mobile-ready dashboards updated every 60 seconds.',
+        impacts:['60%','48hrs→1hr','100%','AI Insights'], impactLabels:['Faster Decisions','Report Cycle','Real-time Data','Powered By'],
+        meta:['2024','Analytics','★ 4.9','Executive','Active']}
+    ]
+  },
+  infra: {
+    label:'Initiative 04', title:'Infrastructure & <em>Security</em>',
+    desc:'Resilient, hardened infrastructure that forms the bedrock of enterprise digital capability.',
+    solutions:[
+      { id:'cld', icon:'☁️', badge:'Cloud', title:'Hybrid Cloud Architecture', desc:'A resilient multi-cloud infrastructure designed for security, scalability, and zero single points of failure.', division:'Infrastructure',
+        quote:'"Our infrastructure is now as dynamic as our ambitions."', quoteAuthor:'Tariq Al-Zahrani', quoteTitle:'Head of Infrastructure',
+        overview:'A fully orchestrated hybrid cloud environment spanning private data centers and multiple public cloud providers, with automated failover, workload optimization, and real-time cost governance.',
+        challenge:'On-premise infrastructure could not scale to meet demand spikes, created high capex, and lacked disaster recovery capabilities.',
+        solution:'Cloud-native migration with zero-downtime cutover, multi-region replication, infrastructure-as-code automation, and FinOps governance.',
+        impacts:['99.99%','45%','<30s','ISO 27001'], impactLabels:['Availability','Cost Saved','Recovery Time','Certified'],
+        meta:['2022','Infrastructure','★ 4.8','All','Active']},
+      { id:'soc', icon:'🛡', badge:'Security', title:'Security Operations Center', desc:'24/7 enterprise-grade SOC powered by AI threat detection and a world-class security response team.', division:'Cybersecurity',
+        quote:'"We see threats before they become incidents."', quoteAuthor:'Tariq Al-Zahrani', quoteTitle:'Head of Infrastructure',
+        overview:'A fully staffed and AI-augmented Security Operations Center providing continuous threat monitoring, incident response, and vulnerability management across all enterprise digital assets.',
+        challenge:'Increasing cybersecurity threats with insufficient visibility, slow response times, and fragmented security tools across business units.',
+        solution:'Unified SIEM/SOAR platform with AI threat intelligence, automated playbooks, red team exercises, and executive-level reporting.',
+        impacts:['MTTD <5min','0 Breaches','24/7','400+ Rules'], impactLabels:['Detection Time','Critical Incidents','Monitoring','AI Detection'],
+        meta:['2023','Security','★ 4.9','All','Active']}
+    ]
+  },
+  workplace: {
+    label:'Initiative 05', title:'Workplace <em>Technology</em>',
+    desc:'Modern digital workplaces that elevate collaboration, productivity, and employee experience.',
+    solutions:[
+      { id:'dw', icon:'🏢', badge:'Workplace', title:'Digital Workspace Suite', desc:'An integrated digital workplace bringing together collaboration, communication, and productivity into one fluid experience.', division:'Workplace',
+        quote:'"Work happens everywhere now — and our technology keeps up."', quoteAuthor:'Noura Al-Bassam', quoteTitle:'Strategy & Innovation Lead',
+        overview:'The Digital Workspace Suite unifies communication, document collaboration, task management, and employee services into a single digital environment accessible from any device, anywhere.',
+        challenge:'Employees navigated 12+ disconnected tools daily, leading to context-switching fatigue, information loss, and collaboration breakdowns.',
+        solution:'A curated, integrated digital workspace built on industry-leading platforms with custom enterprise extensions, unified search, and AI-assisted productivity features.',
+        impacts:['32%','12→1','95%','2hrs/day'], impactLabels:['Productivity Gain','Tools Consolidated','Employee Satisfaction','Time Reclaimed'],
+        meta:['2023','Workplace','★ 4.7','All','Active']}
+    ]
+  },
+  channels: {
+    label:'Initiative 06', title:'Digital <em>Channels</em>',
+    desc:'Omnichannel digital experiences connecting customers, partners, and stakeholders to what matters.',
+    solutions:[
+      { id:'portal', icon:'🌐', badge:'Customer Portal', title:'Unified Customer Portal', desc:'A world-class customer-facing digital platform delivering seamless self-service, personalization, and support at scale.', division:'Customer Experience', hasAward:true,
+        quote:'"Our customers experience a digital relationship that feels genuinely personal."', quoteAuthor:'Lina Mohammed', quoteTitle:'Director, Digital Channels',
+        overview:'The Unified Customer Portal consolidates all customer-facing digital touchpoints — web, mobile, and partner portals — into a single, personalized, AI-enhanced experience platform.',
+        challenge:'Customers interacted with the organization through fragmented, inconsistent channels, leading to poor satisfaction scores and high support costs.',
+        solution:'A composable digital experience platform with real-time personalization, intelligent search, omnichannel support integration, and accessibility-first design.',
+        impacts:['48%','NPS +38','70%','4.9★'], impactLabels:['Self-Service Rate','Score Improvement','Cost Reduction','App Rating'],
+        meta:['2024','Customer Experience','★ 4.9','Customer Division','Active']},
+      { id:'partner', icon:'🤝', badge:'Partner Portal', title:'Partner Ecosystem Hub', desc:'Enabling seamless collaboration, onboarding, and co-creation with enterprise partners through a dedicated digital hub.', division:'Partnerships',
+        quote:'"Our partners now feel like they\'re inside the organization."', quoteAuthor:'Faisal Al-Nasser', quoteTitle:'VP, Data & Analytics',
+        overview:'A dedicated partner portal enabling streamlined onboarding, joint project management, document exchange, and performance visibility across the entire partner ecosystem.',
+        challenge:'Partners experienced slow onboarding, unclear communication channels, and lack of visibility into shared projects — causing delays and attrition.',
+        solution:'A partner-specific digital hub with automated onboarding workflows, secure document sharing, real-time collaboration spaces, and performance analytics.',
+        impacts:['60%','3 wks→3 days','150+','100%'], impactLabels:['Partner Retention Gain','Onboarding Time','Active Partners','Digital-First'],
+        meta:['2024','Partnerships','★ 4.7','Partner Division','Active']}
+    ]
+  }
+};
+
+let currentInitiative = 'ai';
+let currentSolutionId = null;
+
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  window.scrollTo(0,0);
+  // Re-observe reveals on new page
+  setTimeout(() => {
+    document.querySelectorAll('#page-'+page+' .reveal').forEach(el => {
+      observer.observe(el);
+    });
+  }, 100);
+}
+
+function showInitiative(key) {
+  currentInitiative = key;
+  const init = initiatives[key];
+  document.getElementById('init-label').textContent = init.label;
+  document.getElementById('init-title').innerHTML = init.title;
+  document.getElementById('init-desc').textContent = init.desc;
+  const grid = document.getElementById('solutions-grid');
+  grid.innerHTML = init.solutions.map(s => `
+    <div class="solution-card" onclick="showSolution('${key}','${s.id}')">
+      <div class="sol-badge">${s.badge}</div>
+      <div class="sol-icon">${s.icon}</div>
+      <div class="sol-title">${s.title}</div>
+      <p class="sol-desc">${s.desc}</p>
+      <div class="sol-footer">
+        <span class="sol-division">${s.division}</span>
+        <span class="sol-arrow">→</span>
+      </div>
+    </div>
+  `).join('');
+  showPage('initiative');
+}
+
+function showSolution(initKey, solId) {
+  currentInitiative = initKey;
+  currentSolutionId = solId;
+  const init = initiatives[initKey];
+  const sol = init.solutions.find(s => s.id === solId);
+  document.getElementById('sol-initiative-badge').textContent = init.label.replace(/\d+/,'').trim() + ' — ' + initKey.toUpperCase();
+  document.getElementById('sol-division-badge').textContent = sol.division;
+  document.getElementById('sol-title').innerHTML = sol.title.replace(/(\w+)\s(<em>)/, '$1 $2');
+  document.getElementById('sol-tagline').textContent = sol.desc;
+  document.getElementById('sol-overview').textContent = sol.overview;
+  document.getElementById('sol-challenge').textContent = sol.challenge;
+  document.getElementById('sol-solution').textContent = sol.solution;
+  document.getElementById('sol-quote').textContent = '"'+sol.quote.replace(/^"|"$/g,'')+'"';
+  document.getElementById('sol-quote-author').textContent = sol.quoteAuthor;
+  document.getElementById('sol-quote-title').textContent = sol.quoteTitle + ', O\'S Digital Universe';
+  if(sol.meta) {
+    document.getElementById('sol-meta-1').textContent = sol.meta[0];
+    document.getElementById('sol-meta-2').textContent = sol.meta[1];
+    document.getElementById('sol-meta-3').textContent = sol.meta[2];
+    document.getElementById('sol-meta-4').textContent = sol.meta[3];
+    document.getElementById('sol-meta-5').textContent = sol.meta[4];
+  }
+  // Impacts
+  const impactBoxes = document.querySelectorAll('.impact-val');
+  const impactLabels = document.querySelectorAll('.impact-label');
+  if(sol.impacts) sol.impacts.forEach((v,i) => { impactBoxes[i].textContent=v; impactLabels[i].textContent=sol.impactLabels[i]; });
+  // Awards
+  document.getElementById('awards-block').style.display = sol.hasAward ? 'block' : 'none';
+  // More solutions
+  const more = init.solutions.filter(s => s.id !== solId);
+  const moreGrid = document.getElementById('more-solutions');
+  moreGrid.innerHTML = more.map(s => `
+    <div class="solution-card" onclick="showSolution('${initKey}','${s.id}')">
+      <div class="sol-badge">${s.badge}</div>
+      <div class="sol-icon">${s.icon}</div>
+      <div class="sol-title">${s.title}</div>
+      <p class="sol-desc">${s.desc}</p>
+      <div class="sol-footer">
+        <span class="sol-division">${s.division}</span>
+        <span class="sol-arrow">→</span>
+      </div>
+    </div>
+  `).join('') || '<p style="color:var(--gray);font-size:13px;padding:24px 0;">No other solutions in this initiative yet.</p>';
+  showPage('solution');
+}
+
+function goBackToInitiative() {
+  showInitiative(currentInitiative);
+}
+
+function switchPillar(key, btn) {
+  document.querySelectorAll('.pillar-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.pillar-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('pillar-'+key).classList.add('active');
+}
+</script>
+</body>
+</html>
